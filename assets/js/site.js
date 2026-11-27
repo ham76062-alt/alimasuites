@@ -181,13 +181,29 @@ var ALIMA = {
       });
   });
 
-  /* ---- Hero availability search -> feeds the booking form ---- */
+  /* ---- Scroll helper: re-aims after lazy images settle ---- */
+  function scrollToBook(target) {
+    target.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(function () {
+      var top = target.getBoundingClientRect().top;
+      if (top > 120 || top < -120) { target.scrollIntoView({ behavior: 'smooth' }); }
+    }, 900);
+  }
+
+  /* ---- Hero availability search -> checks the staff dashboard store,
+     then fills the booking form for the room type the visitor picks.
+     No price is shown here: per-room prices are confirmed by the hotel. ---- */
   var searchForm = document.querySelector('.hero-search');
   if (searchForm) {
-    searchForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
+    var heroResult = document.getElementById('heroResult');
+    function showHeroResult(kind, html) {
+      if (!heroResult) { return; }
+      heroResult.className = 'hero-result show ' + kind;
+      heroResult.innerHTML = html;
+    }
+    function fillBookingForm(roomName) {
       var target = document.querySelector('#book');
-      if (!target) { return; }
+      if (!target) { return null; }
       var bookForm = target.querySelector('.booking-form') || document.querySelector('.booking-form');
       if (bookForm) {
         var map = { checkin: 'checkin', checkout: 'checkout', adults: 'adults', children: 'children' };
@@ -196,11 +212,57 @@ var ALIMA = {
           var dst = bookForm.querySelector('[name="' + map[k] + '"]');
           if (src && dst && src.value) { dst.value = src.value; }
         });
+        if (roomName) {
+          var sel = bookForm.querySelector('[name="room"]');
+          if (sel) { sel.value = roomName; }
+        }
       }
-      target.scrollIntoView({ behavior: 'smooth' });
+      return target;
+    }
+    function continueToBooking(roomName) {
+      var target = fillBookingForm(roomName);
+      if (!target) { return; }
+      scrollToBook(target);
+      var bookForm = target.querySelector('.booking-form') || document.querySelector('.booking-form');
       var nameField = bookForm && bookForm.querySelector('[name="name"]');
-      if (nameField) { setTimeout(function () { nameField.focus({ preventScroll: true }); }, 700); }
+      if (nameField) { setTimeout(function () { nameField.focus({ preventScroll: true }); }, 1700); }
+    }
+    function runHeroCheck() {
+      var checkin = searchForm.querySelector('[name="checkin"]').value;
+      var checkout = searchForm.querySelector('[name="checkout"]').value;
+      if (!checkin) { showHeroResult('no', '<p>Please choose a check-in date.</p>'); return; }
+      if (!checkout) { showHeroResult('no', '<p>Please choose a check-out date.</p>'); return; }
+      var today = new Date().toISOString().split('T')[0];
+      if (checkin < today) { showHeroResult('no', '<p>Check-in cannot be in the past.</p>'); return; }
+      if (checkout <= checkin) { showHeroResult('no', '<p>Check-out must be after check-in.</p>'); return; }
+      var demo = window.AlimaDemo;
+      if (!demo) { continueToBooking(); return; }
+      var nights = demo.nightsBetween(checkin, checkout);
+      var nightWord = nights === 1 ? ' night' : ' nights';
+      var available = demo.checkAll(checkin, checkout, 1).filter(function (r) { return r.available; });
+      if (available.length) {
+        var html = '';
+        available.forEach(function (r) {
+          html += '<button type="button" class="hero-alt" data-hero-room="' + esc(r.name) + '">' +
+            esc(r.name) + ' is available from ' + esc(demo.prettyDate(checkin)) + ' to ' + esc(demo.prettyDate(checkout)) +
+            ' (' + nights + nightWord + ') — price to be confirmed by the hotel</button>';
+        });
+        showHeroResult('ok', html);
+        return;
+      }
+      showHeroResult('no', '<p>Sorry — no rooms are available from ' + esc(demo.prettyDate(checkin)) +
+        ' to ' + esc(demo.prettyDate(checkout)) + '. Please pick different dates.</p>');
+    }
+    searchForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      runHeroCheck();
     });
+    if (heroResult) {
+      heroResult.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-hero-room]');
+        if (btn) { continueToBooking(btn.getAttribute('data-hero-room')); }
+      });
+    }
   }
 
   /* ---- "Book This Room" buttons ---- */
@@ -214,7 +276,7 @@ var ALIMA = {
         var sel = bookForm.querySelector('[name="room"]');
         if (sel) { sel.value = room; }
       }
-      target.scrollIntoView({ behavior: 'smooth' });
+      scrollToBook(target);
     });
   });
 
@@ -275,6 +337,24 @@ var ALIMA = {
       if (e.key === 'Escape') { close(); }
       if (e.key === 'ArrowLeft') { show(current - 1); }
       if (e.key === 'ArrowRight') { show(current + 1); }
+    });
+  }
+  /* ---- Back to top ---- */
+  var toTop = document.getElementById('toTop');
+  if (toTop) {
+    var toTopShown = false;
+    function onScrollTop() {
+      var shouldShow = window.scrollY > 300;
+      if (shouldShow !== toTopShown) {
+        toTopShown = shouldShow;
+        toTop.classList.toggle('show', toTopShown);
+      }
+    }
+    window.addEventListener('scroll', onScrollTop, { passive: true });
+    onScrollTop();
+    toTop.addEventListener('click', function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
   }
 })();

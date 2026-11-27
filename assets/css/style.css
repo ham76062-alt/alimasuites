@@ -410,3 +410,22 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
   .av-day .b{font-size:.55rem;line-height:1.25;text-align:center}
   .crm-followups{grid-template-columns:1fr}
 }
+
+/* ---- Hero availability result (inline, under the hero search) ---- */
+.hero-search .hero-result{display:none;margin-top:16px;background:rgba(255,255,255,.94);border-radius:9px;padding:14px 16px;font-size:.96rem;line-height:1.55;text-align:left}
+.hero-search .hero-result.show{display:block}
+.hero-search .hero-result.ok{color:#2e6b4f}
+.hero-search .hero-result.no{color:#8a3b2e}
+.hero-search .hero-result p{color:inherit;margin:0 0 6px}
+.hero-search .hero-result p:last-child{margin-bottom:0}
+.hero-search .hero-result .hero-alt{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;cursor:pointer;font:inherit;font-size:.96rem;color:var(--gold-dark);text-decoration:underline}
+.hero-search .hero-result .hero-alt:hover{color:var(--gold)}
+
+/* ---- Back to top (small gold button above the call button) ---- */
+.to-top{position:fixed;right:29px;bottom:90px;z-index:70;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#fff;border:1px solid var(--gold-dark);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity 160ms ease-out,transform 160ms ease-out,visibility 160ms}
+.to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+.to-top:hover{background:var(--gold-dark)}
+.to-top svg{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){
+  .to-top{transition:none}
+}
