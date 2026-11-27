@@ -65,7 +65,7 @@ var ALIMA = {
   function summaryRows(rows) {
     return rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
   }
-  function wireForm(form, fields, validate, buildSummary) {
+  function wireForm(form, fields, validate, buildSummary, onSuccess) {
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var err = form.querySelector('.form-error');
@@ -81,6 +81,9 @@ var ALIMA = {
       err.classList.remove('show');
       var problem = validate(f);
       if (problem) { return fail(problem); }
+      /* The demo dashboard store (assets/js/alima-store.js) records the
+         enquiry as "New" for staff — it does not confirm a booking. */
+      if (onSuccess) { onSuccess(f); }
       /* No backend and no WhatsApp: show the enquiry back to the guest with
          the phone number to call, so they can confirm it with the hotel. */
       var sum = form.querySelector('.form-summary');
@@ -109,13 +112,22 @@ var ALIMA = {
   }
 
   /* ---- Room booking enquiry forms ---- */
+  var demoStore = window.AlimaDemo || null;
   document.querySelectorAll('.booking-form').forEach(function (form) {
     wireForm(form,
       ['name', 'phone', 'email', 'room', 'checkin', 'checkout', 'adults', 'children', 'requests'],
       function (f) {
         if (!f.name.value.trim()) { return 'Please enter your full name.'; }
         if (!f.phone.value.trim()) { return 'Please enter your phone number so the hotel can reach you.'; }
-        return needDate(f);
+        var dateProblem = needDate(f);
+        if (dateProblem) { return dateProblem; }
+        /* Availability from the demo store: a blocked night or a room type
+           already full for those dates is refused here, before saving. */
+        if (demoStore) {
+          var chk = demoStore.check(f.room.value, f.checkin.value, f.checkout.value);
+          if (!chk.ok) { return chk.reason; }
+        }
+        return null;
       },
       function (f) {
         return summaryRows([
@@ -129,6 +141,22 @@ var ALIMA = {
           ['Email', f.email.value.trim() || 'Not given'],
           ['Special requests', f.requests.value.trim() || 'None']
         ]);
+      },
+      function (f) {
+        if (!demoStore) { return; }
+        var guests = f.adults.value;
+        if (f.children.value && f.children.value !== 'No children') { guests += ', ' + f.children.value.toLowerCase(); }
+        demoStore.addBooking({
+          guest: f.name.value.trim(),
+          phone: f.phone.value.trim(),
+          email: f.email.value.trim(),
+          room: f.room.value,
+          checkin: f.checkin.value,
+          checkout: f.checkout.value,
+          guests: guests,
+          requests: f.requests.value.trim(),
+          status: 'New'
+        });
       });
   });
 
@@ -249,39 +277,4 @@ var ALIMA = {
       if (e.key === 'ArrowRight') { show(current + 1); }
     });
   }
-})();
-
-/* ---- Live preview expiry countdown (7 days) ---- */
-(function () {
-  /* Live preview expiry — change PREVIEW_EXPIRY to move the date, or remove
-     the preview bar and this script to take the countdown off the site. */
-  var PREVIEW_EXPIRY = new Date("2026-12-02T23:59:00Z");
-  var bar = document.getElementById("previewBar");
-  var expired = document.getElementById("previewExpired");
-  /* Keep the sticky header sitting just below the countdown bar, whatever
-     height the bar wraps to (desktop one line, mobile three). */
-  function syncHeaderOffset() {
-    var h = bar ? bar.offsetHeight : 0;
-    document.documentElement.style.setProperty("--preview-h", h + "px");
-  }
-  syncHeaderOffset();
-  window.addEventListener("resize", syncHeaderOffset);
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function set(id, v) { var el = document.getElementById(id); if (el) el.textContent = pad(v); }
-  function tick() {
-    var diff = PREVIEW_EXPIRY - Date.now();
-    if (diff <= 0) {
-      if (bar) bar.style.display = "none";
-      if (expired) expired.hidden = false;
-      syncHeaderOffset();
-      return;
-    }
-    var s = Math.floor(diff / 1000);
-    var d = Math.floor(s / 86400); s -= d * 86400;
-    var h = Math.floor(s / 3600); s -= h * 3600;
-    var m = Math.floor(s / 60); s -= m * 60;
-    set("pvDays", d); set("pvHours", h); set("pvMins", m); set("pvSecs", s);
-  }
-  tick();
-  setInterval(tick, 1000);
 })();
