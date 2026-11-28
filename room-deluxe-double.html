@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deluxe Double Room | The Alima Suites, Accra</title>
-<meta name="description" content="Deluxe Double Room at The Alima Suites, Labone, Accra — 30 m², 1 king bed, 2 adults, private entrance, air conditioning, rainfall shower, minibar and espresso maker. Cedi price confirmed by the hotel on enquiry.">
+<meta name="description" content="Deluxe Double Room at The Alima Suites, Labone, Accra — 30 m², 1 king bed, 2 adults, private entrance, air conditioning, rainfall shower, minibar and espresso maker. GH₵1,021 per night.">
 <link rel="canonical" href="https://alimasuites.example/room-deluxe-double.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Deluxe Double Room | The Alima Suites, Accra">
-<meta property="og:description" content="Deluxe Double Room at The Alima Suites, Labone, Accra — 30 m², 1 king bed, 2 adults, private entrance, air conditioning, rainfall shower, minibar and espresso maker. Cedi price confirmed by the hotel on enquiry.">
+<meta property="og:description" content="Deluxe Double Room at The Alima Suites, Labone, Accra — 30 m², 1 king bed, 2 adults, private entrance, air conditioning, rainfall shower, minibar and espresso maker. GH₵1,021 per night.">
 <meta property="og:url" content="https://alimasuites.example/room-deluxe-double.html">
 <meta property="og:image" content="https://alimasuites.example/assets/photos/bedroom-double.jpg">
 <meta property="og:site_name" content="The Alima Suites">
@@ -97,8 +97,8 @@
       <div class="reveal">
         <p class="eyebrow">Room</p>
         <h1>Deluxe Double Room</h1>
-        <p class="price">Cedi price <small>to be confirmed by the hotel</small></p>
-        <p>A comfortable double room — 30 m&sup2; (323 sq ft) — with a private entrance, air conditioning and a rainfall shower. The exact cedi price is confirmed by the hotel on enquiry.</p>
+        <p class="price"><span data-price-for="deluxe-double">GH₵1,021</span> <small>per night</small></p>
+        <p>A comfortable double room — 30 m&sup2; (323 sq ft) — with a private entrance, air conditioning and a rainfall shower.</p>
         <ul class="feat-list">
           <li>1 king bed</li>
           <li>30 m&sup2; (323 sq ft)</li>
@@ -128,7 +128,7 @@
         <div class="form-error" role="alert"></div>
         <div class="form-fields">
           <div class="form-grid">
-            <div class="field"><label for="bf-room">Room category</label><select id="bf-room" name="room"><option value="Deluxe King Room">Deluxe King Room (price to be confirmed)</option><option value="Deluxe Double Room" selected>Deluxe Double Room (price to be confirmed)</option><option value="Other — to be confirmed">Other / to be confirmed</option></select></div>
+            <div class="field"><label for="bf-room">Room category</label><select id="bf-room" name="room"><option value="Deluxe King Room" data-room="deluxe-king">Deluxe King Room — GH₵1,104 per night</option><option value="Deluxe Double Room" data-room="deluxe-double" selected>Deluxe Double Room — GH₵1,021 per night</option><option value="Other — to be confirmed">Other / to be confirmed</option></select></div>
             <div class="field"><label for="bf-in">Check-in date *</label><input id="bf-in" name="checkin" type="date" required></div>
             <div class="field"><label for="bf-out">Check-out date *</label><input id="bf-out" name="checkout" type="date" required></div>
             <div class="field"><label for="bf-adults">Adults</label><select id="bf-adults" name="adults"><option>1 adult</option><option selected>2 adults</option><option>3 adults</option><option>4 adults</option><option>5+ adults</option></select></div>
@@ -138,14 +138,15 @@
             <div class="field"><label for="bf-email">Email address</label><input id="bf-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
             <div class="field full"><label for="bf-req">Special requests</label><textarea id="bf-req" name="requests" rows="3" placeholder="Anything the hotel should know — early check-in, a quiet room, a group booking…"></textarea></div>
             <div class="field full"><button class="btn block" type="submit">Send Enquiry</button>
-            <p class="hint" style="text-align:center;margin-top:12px">Your enquiry is shown back to you on this page — call the hotel on <a href="tel:0246116666" style="color:var(--gold-dark);text-decoration:underline"><b>024 611 6666</b></a> to confirm your reservation. The hotel will confirm availability — this form alone does not confirm a booking.</p></div>
+            <p class="hint" style="text-align:center;margin-top:12px">Your enquiry is shown back to you on this page and opens in WhatsApp, ready to send to the hotel — or call <a href="tel:0246116666" style="color:var(--gold-dark);text-decoration:underline"><b>024 611 6666</b></a> to confirm your reservation. The hotel will confirm availability — this form alone does not confirm a booking.</p></div>
           </div>
         </div>
         <div class="form-ok">
           <div class="tick">✓</div>
           <h3>Your enquiry is ready</h3>
-          <p>Here are the details you entered. Call the hotel on <a href="tel:0246116666" style="color:var(--gold-dark);text-decoration:underline"><b>024 611 6666</b></a> and read them out — the hotel will confirm availability and your reservation.</p>
+          <p>Here are the details you entered. They have opened in WhatsApp, ready to send to the hotel — or call <a href="tel:0246116666" style="color:var(--gold-dark);text-decoration:underline"><b>024 611 6666</b></a> and read them out. The hotel will confirm availability and your reservation.</p>
           <dl class="form-summary"></dl>
+          <a class="btn whatsapp-btn" href="https://wa.me/233246116666" target="_blank" rel="noopener" data-whatsapp>Send via WhatsApp</a>
           <button class="btn ghost-dark" type="button" data-again>Send another enquiry</button>
         </div>
       </form>
@@ -188,6 +189,7 @@
           <li>49 Ndabaningi Sithole Rd, Accra, Ghana</li>
           <li>Plus code: HRCJ+G6 Accra</li>
           <li><a href="tel:0246116666">024 611 6666</a></li>
+          <li>WhatsApp: <a href="https://wa.me/233246116666" target="_blank" rel="noopener">024 611 6666</a></li>
           <li>Email: to be confirmed by the hotel</li>
           <li>Front desk: 24 hours</li>
           <li>Check-in from 15:00, check-out before 11:00</li>
@@ -199,6 +201,7 @@
       <span><a href="privacy.html">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="terms.html">Terms &amp; Conditions</a> &nbsp;&middot;&nbsp; <a href="admin.html">Staff login</a></span>
     </div></div></footer>
     <a class="call-float" href="tel:+233246116666" aria-label="Call The Alima Suites on 024 611 6666"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></a>
+    <a class="wa-float" href="https://wa.me/233246116666" target="_blank" rel="noopener" aria-label="Chat with The Alima Suites on WhatsApp"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.4.7 4.6 2 6.5L4 29l7.7-2c1.8 1 3.9 1.5 6 1.5h.3c6.6 0 12-5.4 12-12S22.6 3 16 3zm0 24.5c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.6 1.2 1.2-4.4-.3-.4C5.4 20.7 4.9 19 4.9 17.3 4.9 11.2 9.9 6.2 16 6.2S27.1 11.2 27.1 17.3 22.1 27.5 16 27.5zm6.3-8.2c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6-.1-.2-.8-1.8-1-2.5-.3-.6-.5-.6-.8-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.4c.2.2 2.3 3.6 5.7 5 3.4 1.4 3.4 1 4 .9.6-.1 2-0.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4z"/></svg></a>
     <button class="to-top" id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     <script src="assets/js/alima-store.js"></script>
     <script src="assets/js/site.js"></script>

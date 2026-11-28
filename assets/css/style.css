@@ -40,6 +40,9 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
 .btn.ghost-dark:hover{background:var(--ink);color:#fff}
 .btn.small{padding:10px 22px;font-size:.88rem}
 .btn.block{width:100%}
+.btn.whatsapp-btn{background:#25d366;border-color:#25d366;color:#fff}
+.btn.whatsapp-btn:hover{background:#1eb856;border-color:#1eb856;box-shadow:0 10px 24px -10px rgba(37,211,102,.6)}
+.form-ok .btn{margin:6px 6px 0}
 
 /* "to be confirmed" markers — honest placeholders, never hidden */
 .tbc{display:inline-block;font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dark);background:var(--champagne);border:1px dashed var(--gold);border-radius:999px;padding:3px 10px;vertical-align:middle}
@@ -86,6 +89,9 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
 
 /* booking search */
 .search-card{background:#fff;color:var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-top:38px}
+/* frosted glass on the hero card (same as the Ritzy hero card): the hero
+   photo shows through softly, labels/inputs/button stay legible */
+.hero-search{background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.55)}
 .search-card h3{font-size:1.25rem;margin-bottom:4px}
 .search-card p{font-size:.9rem;color:var(--muted);margin-bottom:16px}
 .search-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end}
@@ -107,6 +113,11 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
 
 /* room cards */
 .rooms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+/* two-card rows (homepage + rooms page, dining restaurants): 2 columns on
+   desktop, one per row on phones — the class keeps the 2-col width in the
+   stylesheet so the 640px media query below can override it (an inline
+   style would win over the media query and stay 2-up on mobile) */
+.rooms-grid.cols-2,.event-grid.cols-2{grid-template-columns:repeat(2,1fr);max-width:860px;margin-left:auto;margin-right:auto}
 .room-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out)}
 .room-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
 .room-card .img-wrap{overflow:hidden;aspect-ratio:4/3}
@@ -272,6 +283,12 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
 .call-float:hover{transform:scale(1.08)}
 .call-float svg{width:26px;height:26px}
 
+/* floating WhatsApp button — above the back-to-top, so the three stacked
+   buttons (call 20px, back-to-top 90px, WhatsApp 140px) never overlap */
+.wa-float{position:fixed;right:20px;bottom:140px;z-index:70;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px -8px rgba(0,0,0,.45);transition:transform .25s var(--ease-out)}
+.wa-float:hover{transform:scale(1.08)}
+.wa-float svg{width:30px;height:30px}
+
 /* reveal animation — subtle, transform + opacity only */
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s var(--ease-out)}
 .reveal.in{opacity:1;transform:none}
@@ -301,8 +318,8 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
 @media (max-width:640px){
   body{font-size:16px}
   .section{padding:60px 0}
-  .rooms-grid,.fac-grid,.why-grid,.form-grid,.stat-row{grid-template-columns:1fr}
-  .event-grid{grid-template-columns:1fr}
+  .rooms-grid,.rooms-grid.cols-2,.fac-grid,.why-grid,.form-grid,.stat-row{grid-template-columns:1fr}
+  .event-grid,.event-grid.cols-2{grid-template-columns:1fr;max-width:none}
   .masonry{columns:1}
   .booking .form-card{padding:26px 20px}
   .hero{min-height:0}
@@ -313,6 +330,8 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(
   .site-footer .foot-grid{grid-template-columns:1fr}
   .map-frame iframe{height:320px}
   .feat-list{grid-template-columns:1fr}
+  /* staff dashboard grids also stack one per row on phones */
+  .admin-rooms,.crm-followups,.admin-filters,#crm-guests .admin-filters{grid-template-columns:1fr;max-width:none}
 }
 
 

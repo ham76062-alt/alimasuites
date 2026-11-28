@@ -6,9 +6,11 @@ var ALIMA = {
   phone: '024 611 6666',
   phoneIntl: '+233 24 611 6666',
   phoneHref: '0246116666',
-  /* No WhatsApp: no number has been confirmed by management, and the brief
-     says to use the number management provides. The hotel must confirm its
-     WhatsApp line before any wa.me link is added — a one-line change here. */
+  /* WhatsApp line, confirmed by the user 2026-11-28: same number as the
+     phone, 024 611 6666 (wa.me/233246116666). Booking and contact enquiries
+     are sent to the hotel's WhatsApp, and a floating WhatsApp button is
+     shown on every page. */
+  whatsapp: '233246116666',
   address: '49 Ndabaningi Sithole Rd, Accra, Ghana',
   plusCode: 'HRCJ+G6 Accra',
   latitude: 5.5713219,
@@ -83,9 +85,10 @@ var ALIMA = {
       if (problem) { return fail(problem); }
       /* The demo dashboard store (assets/js/alima-store.js) records the
          enquiry as "New" for staff — it does not confirm a booking. */
-      if (onSuccess) { onSuccess(f); }
-      /* No backend and no WhatsApp: show the enquiry back to the guest with
-         the phone number to call, so they can confirm it with the hotel. */
+      if (onSuccess) { onSuccess(f, form); }
+      /* No backend: show the enquiry back to the guest. The booking and
+         contact forms also open WhatsApp with the details pre-filled, so
+         the guest can send it to the hotel — or call instead. */
       var sum = form.querySelector('.form-summary');
       if (sum) { sum.innerHTML = buildSummary(f); }
       var fieldsEl = form.querySelector('.form-fields');
@@ -109,6 +112,41 @@ var ALIMA = {
     if (!f.checkout.value) { return 'Please choose a check-out date.'; }
     if (f.checkout.value <= f.checkin.value) { return 'Check-out must be after check-in.'; }
     return null;
+  }
+
+  /* ---- Booking enquiry -> WhatsApp (booking form) ---- */
+  function bookingWhatsAppUrl(f) {
+    var inD = new Date(f.checkin.value + 'T00:00:00');
+    var outD = new Date(f.checkout.value + 'T00:00:00');
+    var nights = Math.round((outD - inD) / 86400000);
+    var lines = ['Hello The Alima Suites, I would like to book:'];
+    lines.push('Room: ' + f.room.value);
+    lines.push('Check-in: ' + f.checkin.value);
+    lines.push('Check-out: ' + f.checkout.value);
+    lines.push('Nights: ' + nights);
+    var guests = f.adults.value;
+    if (f.children.value && f.children.value !== 'No children') { guests += ', ' + f.children.value; }
+    lines.push('Guests: ' + guests);
+    lines.push('Name: ' + f.name.value.trim());
+    lines.push('Phone: ' + f.phone.value.trim());
+    if (f.email.value.trim()) { lines.push('Email: ' + f.email.value.trim()); }
+    if (f.requests.value.trim()) { lines.push('Special requests: ' + f.requests.value.trim()); }
+    /* The WhatsApp number comes from the demo store when the staff
+       dashboard has changed it; otherwise the confirmed number. */
+    var wa = (window.AlimaDemo && AlimaDemo.getSettings().whatsapp) || ALIMA.whatsapp;
+    return 'https://wa.me/' + wa + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  /* ---- Contact message -> WhatsApp (contact form) ---- */
+  function contactWhatsAppUrl(f) {
+    var lines = ['Hello The Alima Suites,'];
+    lines.push('Name: ' + f.name.value.trim());
+    lines.push('Phone: ' + f.phone.value.trim());
+    if (f.email.value.trim()) { lines.push('Email: ' + f.email.value.trim()); }
+    lines.push('Subject: ' + (f.subject.value.trim() || 'General enquiry'));
+    lines.push('Message: ' + f.message.value.trim());
+    var wa = (window.AlimaDemo && AlimaDemo.getSettings().whatsapp) || ALIMA.whatsapp;
+    return 'https://wa.me/' + wa + '?text=' + encodeURIComponent(lines.join('\n'));
   }
 
   /* ---- Room booking enquiry forms ---- */
@@ -142,21 +180,30 @@ var ALIMA = {
           ['Special requests', f.requests.value.trim() || 'None']
         ]);
       },
-      function (f) {
-        if (!demoStore) { return; }
-        var guests = f.adults.value;
-        if (f.children.value && f.children.value !== 'No children') { guests += ', ' + f.children.value.toLowerCase(); }
-        demoStore.addBooking({
-          guest: f.name.value.trim(),
-          phone: f.phone.value.trim(),
-          email: f.email.value.trim(),
-          room: f.room.value,
-          checkin: f.checkin.value,
-          checkout: f.checkout.value,
-          guests: guests,
-          requests: f.requests.value.trim(),
-          status: 'New'
-        });
+      function (f, form) {
+        /* Demo store: save the enquiry for the staff dashboard first, so
+           it shows in the bookings list as "New". */
+        if (demoStore) {
+          var guests = f.adults.value;
+          if (f.children.value && f.children.value !== 'No children') { guests += ', ' + f.children.value.toLowerCase(); }
+          demoStore.addBooking({
+            guest: f.name.value.trim(),
+            phone: f.phone.value.trim(),
+            email: f.email.value.trim(),
+            room: f.room.value,
+            checkin: f.checkin.value,
+            checkout: f.checkout.value,
+            guests: guests,
+            requests: f.requests.value.trim(),
+            status: 'New'
+          });
+        }
+        /* WhatsApp: open the enquiry pre-filled, and point the green
+           "Send via WhatsApp" button on the confirmation at the same URL. */
+        var url = bookingWhatsAppUrl(f);
+        var waBtn = form.querySelector('[data-whatsapp]');
+        if (waBtn) { waBtn.href = url; }
+        window.open(url, '_blank');
       });
   });
 
@@ -178,6 +225,14 @@ var ALIMA = {
           ['Subject', f.subject.value.trim() || 'General enquiry'],
           ['Message', f.message.value.trim()]
         ]);
+      },
+      function (f, form) {
+        /* WhatsApp: open the message pre-filled, and point the green
+           "Send via WhatsApp" button on the confirmation at the same URL. */
+        var url = contactWhatsAppUrl(f);
+        var waBtn = form.querySelector('[data-whatsapp]');
+        if (waBtn) { waBtn.href = url; }
+        window.open(url, '_blank');
       });
   });
 
@@ -190,9 +245,31 @@ var ALIMA = {
     }, 900);
   }
 
+  /* ---- Prices from the staff dashboard (demo store) ---- */
+  /* Room cards and detail pages carry a <span data-price-for="room-id">
+     around the displayed price; booking-form options carry
+     data-room="room-id"; "Rooms from" lines carry [data-min-price].
+     When the dashboard changes a price, the public site shows it on the
+     next load. Hardcoded prices stay as the fallback when the store is
+     unavailable. */
+  if (window.AlimaDemo) {
+    var money = function (n) { return 'GH\u20b5' + Number(n).toLocaleString('en-GH'); };
+    window.AlimaDemo.getRooms().forEach(function (r) {
+      document.querySelectorAll('[data-price-for="' + r.id + '"]').forEach(function (el) {
+        el.textContent = money(r.price);
+      });
+      document.querySelectorAll('option[data-room="' + r.id + '"]').forEach(function (opt) {
+        opt.textContent = r.name + ' \u2014 ' + money(r.price) + ' / night';
+      });
+    });
+    document.querySelectorAll('[data-min-price]').forEach(function (el) {
+      el.textContent = money(window.AlimaDemo.getMinPrice());
+    });
+  }
+
   /* ---- Hero availability search -> checks the staff dashboard store,
      then fills the booking form for the room type the visitor picks.
-     No price is shown here: per-room prices are confirmed by the hotel. ---- */
+     The price shown is the dashboard price for that room type. ---- */
   var searchForm = document.querySelector('.hero-search');
   if (searchForm) {
     var heroResult = document.getElementById('heroResult');
@@ -245,7 +322,7 @@ var ALIMA = {
         available.forEach(function (r) {
           html += '<button type="button" class="hero-alt" data-hero-room="' + esc(r.name) + '">' +
             esc(r.name) + ' is available from ' + esc(demo.prettyDate(checkin)) + ' to ' + esc(demo.prettyDate(checkout)) +
-            ' (' + nights + nightWord + ') — price to be confirmed by the hotel</button>';
+            ' (' + nights + nightWord + ') — GH₵' + demo.fmt(r.price) + ' / night</button>';
         });
         showHeroResult('ok', html);
         return;

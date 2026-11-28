@@ -585,8 +585,9 @@
     var checkout = f.querySelector('[name="checkout"]').value;
     var email = f.querySelector('[name="email"]').value.trim();
     if (!phone) { err.textContent = 'Enter the phone number guests should call.'; err.classList.add('show'); return; }
-    /* WhatsApp and email are optional — the hotel has not confirmed either
-       yet. Check-in (15:00) and check-out (11:00) are confirmed. */
+    /* Email is optional — the hotel has not confirmed one yet. WhatsApp is
+       confirmed (same number as the phone, 024 611 6666) but stays editable
+       here. Check-in (15:00) and check-out (11:00) are confirmed. */
     store.updateSettings({ phone: phone, whatsapp: wa, checkin: checkin, checkout: checkout, email: email });
     saved.textContent = 'Saved — the public site now shows the new details.';
   });
